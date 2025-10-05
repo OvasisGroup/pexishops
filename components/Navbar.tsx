@@ -23,6 +23,14 @@ export default function Navbar() {
               <span className="text-green-600 font-semibold">✓</span>
               <span>All items under $3</span>
             </div>
+
+            <Link 
+              href="/products" 
+              className="hidden md:flex items-center space-x-2 bg-gradient-to-r from-green-500 to-green-600 text-white px-3 py-2 rounded-full hover:from-green-600 hover:to-green-700 transition-all duration-200 shadow-md hover:shadow-lg text-sm"
+            >
+              <span className="text-sm">🛍️</span>
+              <span className="font-semibold">All Products</span>
+            </Link>
             
             <Link 
               href="/cart" 

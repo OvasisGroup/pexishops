@@ -1,8 +1,14 @@
 "use client";
 
-import ProductCard from "@/components/ProductCard";
+import { useCart } from '@/components/CartContext';
+import WertCheckout from '@/components/WertCheckout';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
 
-const products = [
+// Sample products for demo
+const demoProducts = [
   {
     id: 1,
     name: "Mini Succulent Plant",
@@ -23,108 +29,225 @@ const products = [
     price: 1.99,
     image: "data:image/svg+xml,%3Csvg width='300' height='300' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='300' height='300' fill='%23f97316'/%3E%3Ctext x='150' y='150' font-family='Arial' font-size='24' fill='white' text-anchor='middle' dy='0.3em'%3E🕯️ Candles%3C/text%3E%3C/svg%3E",
     category: "Home"
-  },
-  {
-    id: 4,
-    name: "Cute Animal Stickers",
-    price: 1.49,
-    image: "data:image/svg+xml,%3Csvg width='300' height='300' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='300' height='300' fill='%23ef4444'/%3E%3Ctext x='150' y='150' font-family='Arial' font-size='24' fill='white' text-anchor='middle' dy='0.3em'%3E🐱 Stickers%3C/text%3E%3C/svg%3E",
-    category: "Stationery"
-  },
-  {
-    id: 5,
-    name: "Mini Notebook",
-    price: 2.79,
-    image: "data:image/svg+xml,%3Csvg width='300' height='300' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='300' height='300' fill='%238b5cf6'/%3E%3Ctext x='150' y='150' font-family='Arial' font-size='24' fill='white' text-anchor='middle' dy='0.3em'%3E📓 Notebook%3C/text%3E%3C/svg%3E",
-    category: "Stationery"
-  },
-  {
-    id: 6,
-    name: "Decorative Paper Clips",
-    price: 1.89,
-    image: "data:image/svg+xml,%3Csvg width='300' height='300' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='300' height='300' fill='%2310b981'/%3E%3Ctext x='150' y='150' font-family='Arial' font-size='24' fill='white' text-anchor='middle' dy='0.3em'%3E📎 Clips%3C/text%3E%3C/svg%3E",
-    category: "Office"
-  },
-  {
-    id: 7,
-    name: "Scented Eraser Set",
-    price: 2.19,
-    image: "data:image/svg+xml,%3Csvg width='300' height='300' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='300' height='300' fill='%23f59e0b'/%3E%3Ctext x='150' y='150' font-family='Arial' font-size='24' fill='white' text-anchor='middle' dy='0.3em'%3E🗑️ Erasers%3C/text%3E%3C/svg%3E",
-    category: "Stationery"
-  },
-  {
-    id: 8,
-    name: "Mini Cactus",
-    price: 2.95,
-    image: "data:image/svg+xml,%3Csvg width='300' height='300' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='300' height='300' fill='%2316a34a'/%3E%3Ctext x='150' y='150' font-family='Arial' font-size='24' fill='white' text-anchor='middle' dy='0.3em'%3E🌵 Cactus%3C/text%3E%3C/svg%3E",
-    category: "Plants"
-  },
-  {
-    id: 9,
-    name: "Washi Tape Roll",
-    price: 2.29,
-    image: "data:image/svg+xml,%3Csvg width='300' height='300' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='300' height='300' fill='%233b82f6'/%3E%3Ctext x='150' y='150' font-family='Arial' font-size='24' fill='white' text-anchor='middle' dy='0.3em'%3E🎨 Tape%3C/text%3E%3C/svg%3E",
-    category: "Craft"
-  },
-  {
-    id: 10,
-    name: "Stress Ball",
-    price: 1.69,
-    image: "data:image/svg+xml,%3Csvg width='300' height='300' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='300' height='300' fill='%23f59e0b'/%3E%3Ctext x='150' y='150' font-family='Arial' font-size='24' fill='white' text-anchor='middle' dy='0.3em'%3E⚽ Ball%3C/text%3E%3C/svg%3E",
-    category: "Toys"
-  },
-  {
-    id: 11,
-    name: "Bookmark Set",
-    price: 2.89,
-    image: "data:image/svg+xml,%3Csvg width='300' height='300' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='300' height='300' fill='%238b5cf6'/%3E%3Ctext x='150' y='150' font-family='Arial' font-size='24' fill='white' text-anchor='middle' dy='0.3em'%3E🔖 Bookmarks%3C/text%3E%3C/svg%3E",
-    category: "Stationery"
-  },
-  {
-    id: 12,
-    name: "Phone Ring Holder",
-    price: 1.99,
-    image: "data:image/svg+xml,%3Csvg width='300' height='300' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='300' height='300' fill='%236366f1'/%3E%3Ctext x='150' y='150' font-family='Arial' font-size='24' fill='white' text-anchor='middle' dy='0.3em'%3E📱 Ring%3C/text%3E%3C/svg%3E",
-    category: "Tech"
-  },
-
+  }
 ];
 
-export default function Home() {
+export default function WertShopDemoPage() {
+  const { cart, addToCart, total, clearCart } = useCart();
+  const router = useRouter();
+  const [message, setMessage] = useState<string>('');
+  const [showCheckout, setShowCheckout] = useState(false);
+
+  const handleAddToCart = (product: typeof demoProducts[0]) => {
+    addToCart(product);
+    setMessage(`✅ ${product.name} added to cart!`);
+    setTimeout(() => setMessage(''), 3000);
+  };
+
+  const handlePaymentSuccess = () => {
+    setMessage('🎉 Payment completed successfully! Redirecting...');
+    
+    // Clear cart and redirect
+    setTimeout(() => {
+      clearCart();
+      router.push('/success');
+    }, 2000);
+  };
+
+  const handlePaymentError = (error: string) => {
+    console.error('Payment failed:', error);
+    setMessage('❌ Payment failed. Please try again.');
+  };
+
   return (
-    <main className="min-h-screen bg-slate-900">
-      {/* Hero Section */}
-      <div className="bg-slate-800 text-white py-16">
-        <div className="container mx-auto px-6 text-center">
-          <h1 className="text-5xl font-bold mb-4">🛍️ PexiShop</h1>
-          <p className="text-xl mb-6">Amazing products under $3 - Quality meets affordability!</p>
-          <div className="bg-white/20 backdrop-blur-sm rounded-lg p-4 inline-block">
-            <p className="text-lg font-semibold">✨ All items $3 or less ✨</p>
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-12">
+      <div className="max-w-6xl mx-auto px-4">
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-bold text-white mb-4">
+            🛍️ PexiShop - Crypto Payment Store
+          </h1>
+          <p className="text-xl text-slate-300 mb-6">
+            Shop with cryptocurrency! Add items to cart and pay with crypto via Wert.
+          </p>
+          <div className="flex justify-center gap-4 mb-6">
+            <Link
+              href="/products"
+              className="bg-slate-700 hover:bg-slate-600 text-white px-6 py-2 rounded-lg transition-colors"
+            >
+              View All Products
+            </Link>
+            <Link
+              href="/cart"
+              className="bg-orange-600 hover:bg-orange-700 text-white px-6 py-2 rounded-lg transition-colors"
+            >
+              Cart ({cart.length})
+            </Link>
+          </div>
+        </div>
+
+        {message && (
+          <div className={`max-w-2xl mx-auto mb-6 rounded-lg p-4 text-center font-semibold ${
+            message.includes('successfully') || message.includes('added')
+              ? 'bg-green-900/50 border border-green-700 text-green-200'
+              : message.includes('failed')
+              ? 'bg-red-900/50 border border-red-700 text-red-200'
+              : 'bg-blue-900/50 border border-blue-700 text-blue-200'
+          }`}>
+            {message}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Product Selection */}
+          <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 shadow-2xl border border-slate-700">
+            <h2 className="text-2xl font-bold text-white mb-6">Demo Products</h2>
+            <div className="space-y-4">
+              {demoProducts.map((product) => (
+                <div
+                  key={product.id}
+                  className="bg-slate-700/50 rounded-lg p-4 flex items-center gap-4"
+                >
+                  <Image
+                    src={product.image}
+                    alt={product.name}
+                    width={80}
+                    height={80}
+                    className="rounded-lg"
+                  />
+                  <div className="flex-1">
+                    <h3 className="text-white font-semibold">{product.name}</h3>
+                    <p className="text-slate-400 text-sm">{product.category}</p>
+                    <p className="text-orange-400 font-bold">${product.price}</p>
+                  </div>
+                  <button
+                    onClick={() => handleAddToCart(product)}
+                    className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors"
+                  >
+                    Add to Cart
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-6 p-4 bg-blue-900/30 border border-blue-700 rounded-lg">
+              <h3 className="text-blue-200 font-semibold mb-2">� How to Shop with Crypto</h3>
+              <ul className="text-blue-200 text-sm space-y-1">
+                <li>• Add products to your cart using the buttons above</li>
+                <li>• View your cart total and items</li>
+                <li>• Click &quot;Show Crypto Checkout&quot; to pay with cryptocurrency</li>
+                <li>• Powered by Wert - secure and easy crypto payments</li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Cart & Checkout */}
+          <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 shadow-2xl border border-slate-700">
+            <h2 className="text-2xl font-bold text-white mb-6">Your Cart</h2>
+            
+            {cart.length === 0 ? (
+              <div className="text-center py-8">
+                <p className="text-slate-400 mb-4">Your cart is empty</p>
+                <p className="text-sm text-slate-500">Add some demo products to get started!</p>
+              </div>
+            ) : (
+              <>
+                <div className="space-y-3 mb-6">
+                  {cart.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between bg-slate-700/50 rounded-lg p-3"
+                    >
+                      <div className="flex items-center gap-3">
+                        <Image
+                          src={item.image}
+                          alt={item.name}
+                          width={50}
+                          height={50}
+                          className="rounded"
+                        />
+                        <div>
+                          <h4 className="text-white font-medium text-sm">{item.name}</h4>
+                          <p className="text-slate-400 text-xs">Qty: {item.quantity}</p>
+                        </div>
+                      </div>
+                      <span className="text-orange-400 font-semibold">
+                        ${(item.price * item.quantity).toFixed(2)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="border-t border-slate-600 pt-4 mb-6">
+                  <div className="flex justify-between items-center text-lg font-bold text-white">
+                    <span>Total:</span>
+                    <span className="text-orange-400">${total.toFixed(2)}</span>
+                  </div>
+                </div>
+
+                {/* Payment Options */}
+                <div className="space-y-4">
+                  <button
+                    onClick={() => setShowCheckout(!showCheckout)}
+                    className="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white py-3 px-6 rounded-lg font-semibold transition-all duration-200"
+                  >
+                    {showCheckout ? 'Hide' : 'Show'} Crypto Checkout
+                  </button>
+
+                  {showCheckout && (
+                    <div className="bg-slate-700/30 rounded-lg p-4">
+                      <WertCheckout
+                        onSuccess={handlePaymentSuccess}
+                        onError={handlePaymentError}
+                      />
+                    </div>
+                  )}
+
+                  <Link
+                    href="/checkout"
+                    className="block w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white py-3 px-6 rounded-lg font-semibold text-center transition-all duration-200"
+                  >
+                    Go to Full Checkout
+                  </Link>
+
+                  <button
+                    onClick={clearCart}
+                    className="w-full bg-slate-600 hover:bg-slate-500 text-white py-2 px-4 rounded-lg transition-colors"
+                  >
+                    Clear Cart
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Additional Info */}
+        <div className="mt-8 max-w-4xl mx-auto">
+          <div className="bg-slate-800/30 border border-slate-700 rounded-lg p-6">
+            <h3 className="text-white font-semibold mb-4">Technical Details</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-300">
+              <div>
+                <h4 className="font-semibold text-white mb-2">Pexiblock Configuration:</h4>
+                <ul className="space-y-1">
+                  <li>• Partner ID: {process.env.NEXT_PUBLIC_WERT_PARTNER_ID}</li>
+                  <li>• Environment: Sandbox</li>
+                  <li>• Network: Sepolia (Testnet)</li>
+                  <li>• Currency: ETH</li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="font-semibold text-white mb-2">Features Demonstrated:</h4>
+                <ul className="space-y-1">
+                  <li>• Cart integration</li>
+                  <li>• Dynamic pricing</li>
+                  <li>• Payment callbacks</li>
+                  <li>• Error handling</li>
+                </ul>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-
-      {/* Products Section */}
-      <div className="container mx-auto px-6 py-12">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-white mb-4">Featured Products</h2>
-          <p className="text-slate-300 text-lg">Discover our carefully curated collection of 12 affordable treasures</p>
-        </div>
-        
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      </div>
-
-      {/* Footer */}
-      <footer className="bg-slate-800 text-white py-8 mt-16">
-        <div className="container mx-auto px-6 text-center">
-          <p className="text-lg mb-2">Thank you for shopping with PexiShop! 💜</p>
-          <p className="text-slate-400">Quality products at unbeatable prices</p>
-        </div>
-      </footer>
-    </main>
+    </div>
   );
 }

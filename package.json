@@ -12,6 +12,7 @@
     "@heroicons/react": "^2.2.0",
     "@radix-ui/react-dropdown-menu": "^2.1.16",
     "@radix-ui/react-slot": "^1.2.3",
+    "@wert-io/module-react-component": "^3.0.1",
     "@wert-io/widget-initializer": "^6.9.0",
     "@wert-io/widget-sc-signer": "^2.0.2",
     "axios": "^1.12.2",

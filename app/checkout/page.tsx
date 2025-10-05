@@ -5,6 +5,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { ShoppingCartIcon, ArrowLeftIcon } from "@heroicons/react/24/outline";
+import WertCheckout from "@/components/WertCheckout";
+import { useRouter } from "next/navigation";
 
 interface CustomerDetails {
   email: string;
@@ -22,6 +24,8 @@ export default function CheckoutPage() {
   const { cart, total } = useCart();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<'traditional' | 'crypto'>('traditional');
+  const router = useRouter();
   
   const [customerDetails, setCustomerDetails] = useState<CustomerDetails>({
     email: "",
@@ -376,24 +380,78 @@ export default function CheckoutPage() {
               </div>
             )}
 
-            <div className="space-y-4">
-              <button
-                onClick={handleCheckout}
-                disabled={isLoading}
-                className="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white py-4 px-6 rounded-xl font-semibold text-lg transition-all duration-200 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isLoading ? (
-                  <>
-                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
-                    Processing...
-                  </>
-                ) : (
-                  <>
-                    <span className="mr-2">💳</span>
-                    Complete Order - ${total.toFixed(2)}
-                  </>
-                )}
-              </button>
+            <div className="space-y-6">
+              {/* Payment Method Selection */}
+              <div className="space-y-4">
+                <h3 className="text-white font-semibold text-lg">Choose Payment Method</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <button
+                    onClick={() => setPaymentMethod('traditional')}
+                    className={`p-4 rounded-xl border-2 transition-all duration-200 text-left ${
+                      paymentMethod === 'traditional'
+                        ? 'border-orange-500 bg-orange-500/10 text-white'
+                        : 'border-slate-600 hover:border-slate-500 text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="text-2xl">💳</span>
+                      <div>
+                        <h4 className="font-semibold">Traditional Payment</h4>
+                        <p className="text-sm opacity-75">Credit/Debit Card via PexiBlock</p>
+                      </div>
+                    </div>
+                  </button>
+                  
+                  <button
+                    onClick={() => setPaymentMethod('crypto')}
+                    className={`p-4 rounded-xl border-2 transition-all duration-200 text-left ${
+                      paymentMethod === 'crypto'
+                        ? 'border-blue-500 bg-blue-500/10 text-white'
+                        : 'border-slate-600 hover:border-slate-500 text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="text-2xl">₿</span>
+                      <div>
+                        <h4 className="font-semibold">Cryptocurrency</h4>
+                        <p className="text-sm opacity-75">Pay with ETH or other crypto</p>
+                      </div>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              {/* Payment Section */}
+              {paymentMethod === 'traditional' ? (
+                <button
+                  onClick={handleCheckout}
+                  disabled={isLoading}
+                  className="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white py-4 px-6 rounded-xl font-semibold text-lg transition-all duration-200 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isLoading ? (
+                    <>
+                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                      Processing...
+                    </>
+                  ) : (
+                    <>
+                      <span className="mr-2">💳</span>
+                      Complete Order - ${total.toFixed(2)}
+                    </>
+                  )}
+                </button>
+              ) : (
+                <div className="bg-slate-800/50 rounded-xl p-6">
+                  <WertCheckout
+                    onSuccess={() => {
+                      router.push('/success');
+                    }}
+                    onError={(errorMessage) => {
+                      setError(errorMessage);
+                    }}
+                  />
+                </div>
+              )}
 
               <Link
                 href="/cart"
@@ -408,7 +466,10 @@ export default function CheckoutPage() {
               <div className="bg-slate-700/50 rounded-lg p-4">
                 <h3 className="text-sm font-semibold text-white mb-1">🔒 Secure Checkout</h3>
                 <p className="text-slate-300 text-xs">
-                  Your payment information is processed securely by PexiBlock
+                  {paymentMethod === 'traditional' 
+                    ? 'Your payment information is processed securely by PexiBlock'
+                    : 'Your crypto payments are processed securely by Wert'
+                  }
                 </p>
               </div>
             </div>
