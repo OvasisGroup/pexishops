@@ -64,10 +64,10 @@ export default function WertExamplePage() {
       <div className="max-w-6xl mx-auto px-4">
                 <div className="text-center mb-8">
           <h1 className="text-4xl font-bold text-white mb-4">
-            � Wert Integration Test Page
+            � PexiBlock Integration Test Page
           </h1>
           <p className="text-xl text-slate-300 mb-6">
-            Technical testing page for Wert cryptocurrency integration.
+            Technical testing page for PexiBlock cryptocurrency integration.
           </p>
           <div className="flex justify-center gap-4 mb-6">
             <Link

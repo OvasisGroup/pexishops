@@ -67,7 +67,7 @@ export default function WertShopDemoPage() {
             🛍️ PexiShop - Crypto Payment Store
           </h1>
           <p className="text-xl text-slate-300 mb-6">
-            Shop with cryptocurrency! Add items to cart and pay with crypto via Wert.
+            Shop with cryptocurrency! Add items to cart and pay with crypto via PexiBlock.
           </p>
           <div className="flex justify-center gap-4 mb-6">
             <Link
@@ -135,7 +135,7 @@ export default function WertShopDemoPage() {
                 <li>• Add products to your cart using the buttons above</li>
                 <li>• View your cart total and items</li>
                 <li>• Click &quot;Show Crypto Checkout&quot; to pay with cryptocurrency</li>
-                <li>• Powered by Wert - secure and easy crypto payments</li>
+                <li>• Powered by PexiBlock - secure and easy crypto payments</li>
               </ul>
             </div>
           </div>

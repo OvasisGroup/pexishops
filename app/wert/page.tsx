@@ -50,7 +50,7 @@ export default function WertPage() {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen p-8">
-      <h1 className="text-2xl font-semibold mb-4">Buy Crypto with Wert</h1>
+      <h1 className="text-2xl font-semibold mb-4">Buy Crypto with PexiBlock</h1>
       
       {/* Commodity Selector */}
       <div className="mb-6">
